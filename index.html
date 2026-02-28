@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Helicopter Ticket Request</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); width: 100%; max-width: 640px; overflow: hidden; }
+  .header { background: linear-gradient(135deg, #0f4c81, #1a73c9); color: #fff; padding: 28px 32px; }
+  .header h1 { font-size: 1.35rem; font-weight: 700; }
+  .header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.25); border-radius: 99px; height: 6px; margin-top: 16px; }
+  .progress-bar { background: #fff; border-radius: 99px; height: 6px; transition: width 0.4s; }
+  .step-label { font-size: 0.75rem; opacity: 0.8; margin-top: 6px; }
+  .body { padding: 28px 32px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h2 { font-size: 1rem; font-weight: 700; color: #0f4c81; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
+  label .req { color: #e53e3e; }
+  input[type=text], input[type=email], input[type=date], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1.5px solid #d1d5db; border-radius: 7px;
+    font-size: 0.9rem; color: #111; outline: none; transition: border 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #1a73c9; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .alert { border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; margin-bottom: 16px; line-height: 1.5; }
+  .alert-info { background: #eff6ff; border-left: 4px solid #1a73c9; color: #1e3a5f; }
+  .alert-warn { background: #fff7ed; border-left: 4px solid #f97316; color: #7c2d12; }
+  .alert-danger { background: #fef2f2; border-left: 4px solid #ef4444; color: #7f1d1d; }
+  .alert-success { background: #f0fdf4; border-left: 4px solid #22c55e; color: #14532d; }
+  .block-screen { text-align: center; padding: 24px 0; }
+  .block-screen .big-icon { font-size: 3rem; margin-bottom: 12px; }
+  .block-screen h3 { color: #b91c1c; font-size: 1.1rem; margin-bottom: 8px; }
+  .block-screen p { color: #555; font-size: 0.88rem; line-height: 1.6; }
+  .upload-box { border: 2px dashed #d1d5db; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: border 0.2s; position: relative; }
+  .upload-box:hover { border-color: #1a73c9; }
+  .upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-box .ub-icon { font-size: 1.6rem; }
+  .upload-box .ub-label { font-size: 0.82rem; color: #6b7280; margin-top: 4px; }
+  .upload-box.uploaded { border-color: #22c55e; background: #f0fdf4; }
+  .upload-box.uploaded .ub-label { color: #15803d; font-weight: 600; }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .btn { padding: 10px 24px; border-radius: 7px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-primary { background: #1a73c9; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1558a0; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  .btn-secondary { background: #f3f4f6; color: #374151; border: 1.5px solid #d1d5db; }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-success { background: #16a34a; color: #fff; font-size: 1rem; width: 100%; padding: 13px; }
+  .btn-success:hover { background: #15803d; }
+  .review-block { background: #f8fafc; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+  .review-block h4 { font-size: 0.78rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .review-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid #e5e7eb; }
+  .review-row:last-child { border-bottom: none; }
+  .review-row span:first-child { color: #6b7280; }
+  .review-row span:last-child { color: #111; font-weight: 600; text-align: right; max-width: 60%; word-break: break-word; }
+  .error-msg { color: #ef4444; font-size: 0.78rem; margin-top: 4px; display: none; }
+  .success-screen { text-align: center; padding: 32px 16px; }
+  .success-screen .big-icon { font-size: 4rem; }
+  .success-screen h2 { justify-content: center; color: #16a34a; font-size: 1.2rem; margin: 12px 0 8px; }
+  .success-screen p { color: #555; font-size: 0.88rem; line-height: 1.7; }
+  .date-hint { font-size: 0.78rem; color: #6b7280; margin-top: 4px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } .body { padding: 20px 18px; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>🚁 Helicopter Ticket Request</h1>
+    <p>Internal booking system — complete all steps to submit your request</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:14%"></div>
+    </div>
+    <div class="step-label" id="stepLabel">Step 1 of 7 — Personal Information</div>
+  </div>
+  <div class="body">
+
+    <!-- SCREEN 1: Personal Info -->
+    <div class="screen active" id="s1">
+      <h2><span class="icon">👤</span> Personal Information</h2>
+      <div class="alert alert-info">Please enter your information exactly as it appears on your passport or national ID.</div>
+      <div class="row">
+        <div class="field">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="e.g. Jean"/>
+          <div class="error-msg" id="err-firstName">Required</div>
+        </div>
+        <div class="field">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="e.g. Pierre"/>
+          <div class="error-msg" id="err-lastName">Required</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Date of Birth <span class="req">*</span></label>
+        <input type="date" id="dob"/>
+        <div class="error-msg" id="err-dob">Required</div>
+      </div>
+      <div class="field">
+        <label>ID / Passport Number <span class="req">*</span></label>
+        <input type="text" id="idNumber" placeholder="e.g. A1234567"/>
+        <div class="error-msg" id="err-idNumber">Required</div>
+      </div>
+      <div class="field">
+        <label>Your Work Email <span class="req">*</span></label>
+        <input type="email" id="empEmail" placeholder="you@organization.org"/>
+        <div class="error-msg" id="err-empEmail">Enter a valid email</div>
+      </div>
+      <div class="btn-row">
+        <span></span>
+        <button class="btn btn-primary" onclick="goS1()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Location & Transport -->
+    <div class="screen" id="s2">
+      <h2><span class="icon">📍</span> Location & Transport</h2>
+      <div class="field">
+        <label>What is your current location? <span class="req">*</span></label>
+        <select id="location" onchange="onLocationChange()">
+          <option value="">— Select your location —</option>
+          <option value="Hinche">Hinche</option>
+          <option value="Cap-Haïtien">Cap-Haïtien</option>
+          <option value="Port-au-Prince">Port-au-Prince</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div id="hinche-block" style="display:none">
+        <div class="alert alert-warn">
+          <strong>⚠️ Transport Required</strong><br/>
+          Since you are in <strong>Hinche</strong>, the flight departs from <strong>Cap-Haïtien</strong>. You must arrange transport from Hinche to Cap-Haïtien through the Transport Department before proceeding.
+        </div>
+        <div class="field">
+          <label>Have you confirmed your transport to Cap-Haïtien with the Transport Department? <span class="req">*</span></label>
+          <select id="transportConfirmed" onchange="onTransportChange()">
+            <option value="">— Select —</option>
+            <option value="yes">Yes, I have confirmed my transport</option>
+            <option value="no">No, I have not confirmed yet</option>
+          </select>
+        </div>
+        <div id="transport-block-msg" style="display:none" class="block-screen">
+          <div class="big-icon">🚫</div>
+          <h3>You Cannot Proceed</h3>
+          <p>You must first contact the <strong>Transport Department</strong> to confirm your transport from Hinche to Cap-Haïtien.<br/><br/>Once confirmed, please return and complete this form.</p>
+          <div style="margin-top:16px">
+            <button class="btn btn-secondary" onclick="resetTransport()">← Go Back</button>
+          </div>
+        </div>
+      </div>
+      <div id="s2-nav" class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+        <button class="btn btn-primary" id="s2next" onclick="goS2()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Travel Date -->
+    <div class="screen" id="s3">
+      <h2><span class="icon">📅</span> Travel Date</h2>
+      <div class="alert alert-info">Your requested travel date must be at least <strong>7 working days</strong> from today.</div>
+      <div class="field">
+        <label>Requested Travel Date <span class="req">*</span></label>
+        <input type="date" id="travelDate" onchange="validateTravelDate()"/>
+        <div class="date-hint" id="minDateHint"></div>
+        <div class="error-msg" id="err-travelDate">Date must be at least 7 working days from today.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+        <button class="btn btn-primary" id="s3next" onclick="goS3()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Supervisor -->
+    <div class="screen" id="s4">
+      <h2><span class="icon">👔</span> Supervisor Information</h2>
+      <div class="alert alert-info">Your supervisor will receive an approval request email. Make sure the email address is correct.</div>
+      <div class="field">
+        <label>Supervisor Full Name <span class="req">*</span></label>
+        <input type="text" id="supName" placeholder="e.g. Marie Dupont"/>
+        <div class="error-msg" id="err-supName">Required</div>
+      </div>
+      <div class="field">
+        <label>Supervisor Email Address <span class="req">*</span></label>
+        <input type="email" id="supEmail" placeholder="supervisor@organization.org"/>
+        <div class="error-msg" id="err-supEmail">Enter a valid email</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+        <button class="btn btn-primary" onclick="goS4()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: Document Uploads -->
+    <div class="screen" id="s5">
+      <h2><span class="icon">📎</span> Required Documents</h2>
+      <div class="alert alert-info">All three documents are <strong>mandatory</strong>. You cannot submit without them.</div>
+      <div class="field">
+        <label>Photo of ID / Passport <span class="req">*</span></label>
+        <div class="upload-box" id="box-id">
+          <input type="file" accept="image/*,.pdf" onchange="markUploaded('box-id','label-id',this)"/>
+          <div class="ub-icon">🪪</div>
+          <div class="ub-label" id="label-id">Click or drag to upload</div>
+        </div>
+        <div class="error-msg" id="err-idfile">Please upload your ID photo</div>
+      </div>
+      <div class="field">
+        <label>TDR Document <span class="req">*</span></label>
+        <div class="upload-box" id="box-tdr">
+          <input type="file" accept="image/*,.pdf,.docx" onchange="markUploaded('box-tdr','label-tdr',this)"/>
+          <div class="ub-icon">📄</div>
+          <div class="ub-label" id="label-tdr">Click or drag to upload</div>
+        </div>
+        <div class="error-msg" id="err-tdrfile">Please upload the TDR document</div>
+      </div>
+      <div class="field">
+        <label>Supervisor Approval Document <span class="req">*</span></label>
+        <div class="upload-box" id="box-sup">
+          <input type="file" accept="image/*,.pdf,.docx" onchange="markUploaded('box-sup','label-sup',this)"/>
+          <div class="ub-icon">✅</div>
+          <div class="ub-label" id="label-sup">Click or drag to upload</div>
+        </div>
+        <div class="error-msg" id="err-supfile">Please upload the supervisor approval document</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(4)">← Back</button>
+        <button class="btn btn-primary" onclick="goS5()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 6: Review -->
+    <div class="screen" id="s6">
+      <h2><span class="icon">🔍</span> Review Your Request</h2>
+      <p style="font-size:0.85rem;color:#555;margin-bottom:16px;">Please review all details carefully before submitting.</p>
+      <div class="review-block">
+        <h4>Personal Information</h4>
+        <div class="review-row"><span>Full Name</span><span id="r-name">—</span></div>
+        <div class="review-row"><span>Date of Birth</span><span id="r-dob">—</span></div>
+        <div class="review-row"><span>ID Number</span><span id="r-id">—</span></div>
+        <div class="review-row"><span>Email</span><span id="r-email">—</span></div>
+      </div>
+      <div class="review-block">
+        <h4>Travel Details</h4>
+        <div class="review-row"><span>Current Location</span><span id="r-loc">—</span></div>
+        <div class="review-row"><span>Transport Confirmed</span><span id="r-transport">—</span></div>
+        <div class="review-row"><span>Requested Travel Date</span><span id="r-date">—</span></div>
+      </div>
+      <div class="review-block">
+        <h4>Supervisor</h4>
+        <div class="review-row"><span>Name</span><span id="r-supname">—</span></div>
+        <div class="review-row"><span>Email</span><span id="r-supemail">—</span></div>
+      </div>
+      <div class="review-block">
+        <h4>Documents</h4>
+        <div class="review-row"><span>ID Photo</span><span id="r-idfile">—</span></div>
+        <div class="review-row"><span>TDR</span><span id="r-tdrfile">—</span></div>
+        <div class="review-row"><span>Supervisor Approval</span><span id="r-supfile">—</span></div>
+      </div>
+      <div class="alert alert-warn" style="margin-top:16px">By submitting, you confirm that all information is accurate. Your request will be sent to your supervisor and the Head of Operations for approval.</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo(5)">← Back</button>
+        <button class="btn btn-primary" onclick="submitForm()" style="background:#16a34a">✔ Submit Request</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 7: Success -->
+    <div class="screen" id="s7">
+      <div class="success-screen">
+        <div class="big-icon">✅</div>
+        <h2><span class="icon"></span> Request Submitted!</h2>
+        <p>Your helicopter ticket request has been successfully submitted.<br/><br/>
+        An approval request has been sent to your <strong>supervisor</strong> and the <strong>Head of Operations</strong>.<br/><br/>
+        You will receive an email confirmation at <strong id="confirm-email">—</strong> at each step of the approval process.<br/><br/>
+        Once fully approved, the booking team will be notified to arrange your ticket.</p>
+        <div style="margin-top:24px">
+          <button class="btn btn-secondary" onclick="resetForm()">Submit Another Request</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const steps = ['Personal Information','Location & Transport','Travel Date','Supervisor Information','Documents','Review','Submitted'];
+  let uploads = { 'box-id': false, 'box-tdr': false, 'box-sup': false };
+
+  function setProgress(n) {
+    document.getElementById('progressBar').style.width = (n/7*100)+'%';
+    document.getElementById('stepLabel').textContent = 'Step '+n+' of 7 — '+steps[n-1];
+  }
+
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+    setProgress(n);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function showErr(id,show){
+    let el=document.getElementById('err-'+id);
+    if(el) el.style.display=show?'block':'none';
+  }
+
+  function validateEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+  function goS1(){
+    let ok=true;
+    ['firstName','lastName','dob','idNumber','empEmail'].forEach(f=>{
+      let v=document.getElementById(f).value.trim();
+      let invalid = !v || (f==='empEmail' && !validateEmail(v));
+      showErr(f,invalid);
+      if(invalid) ok=false;
+    });
+    if(ok) goTo(2);
+  }
+
+  function onLocationChange(){
+    let loc=document.getElementById('location').value;
+    document.getElementById('hinche-block').style.display = loc==='Hinche'?'block':'none';
+    document.getElementById('transport-block-msg').style.display='none';
+    document.getElementById('s2-nav').style.display='flex';
+    if(loc==='Hinche') document.getElementById('transportConfirmed').value='';
+  }
+
+  function onTransportChange(){
+    let val=document.getElementById('transportConfirmed').value;
+    if(val==='no'){
+      document.getElementById('transport-block-msg').style.display='block';
+      document.getElementById('s2-nav').style.display='none';
+    } else {
+      document.getElementById('transport-block-msg').style.display='none';
+      document.getElementById('s2-nav').style.display='flex';
+    }
+  }
+
+  function resetTransport(){
+    document.getElementById('transportConfirmed').value='';
+    document.getElementById('transport-block-msg').style.display='none';
+    document.getElementById('s2-nav').style.display='flex';
+  }
+
+  function goS2(){
+    let loc=document.getElementById('location').value;
+    if(!loc){ alert('Please select your current location.'); return; }
+    if(loc==='Hinche'){
+      let tc=document.getElementById('transportConfirmed').value;
+      if(!tc || tc==='no'){ alert('Please confirm your transport status.'); return; }
+    }
+    // Set min date hint
+    let min=addWorkingDays(new Date(),7);
+    document.getElementById('minDateHint').textContent='Earliest allowed date: '+formatDate(min);
+    document.getElementById('travelDate').min=toInputDate(min);
+    goTo(3);
+  }
+
+  function addWorkingDays(date,days){
+    let d=new Date(date); let added=0;
+    while(added<days){
+      d.setDate(d.getDate()+1);
+      let dow=d.getDay();
+      if(dow!==0&&dow!==6) added++;
+    }
+    return d;
+  }
+
+  function formatDate(d){ return d.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}); }
+  function toInputDate(d){ return d.toISOString().split('T')[0]; }
+
+  function validateTravelDate(){
+    let val=document.getElementById('travelDate').value;
+    let minDate=addWorkingDays(new Date(),7);
+    let selected=new Date(val+'T00:00:00');
+    let ok=val && selected>=minDate;
+    showErr('travelDate',!ok && val);
+    return ok;
+  }
+
+  function goS3(){
+    if(!validateTravelDate()){ showErr('travelDate',true); return; }
+    goTo(4);
+  }
+
+  function goS4(){
+    let ok=true;
+    if(!document.getElementById('supName').value.trim()){ showErr('supName',true); ok=false; } else showErr('supName',false);
+    let se=document.getElementById('supEmail').value.trim();
+    if(!validateEmail(se)){ showErr('supEmail',true); ok=false; } else showErr('supEmail',false);
+    if(ok) goTo(5);
+  }
+
+  function markUploaded(boxId,labelId,input){
+    if(input.files&&input.files[0]){
+      document.getElementById(boxId).classList.add('uploaded');
+      document.getElementById(labelId).textContent='✔ '+input.files[0].name;
+      uploads[boxId]=true;
+    }
+  }
+
+  function goS5(){
+    let ok=true;
+    if(!uploads['box-id']){ showErr('idfile',true); ok=false; } else showErr('idfile',false);
+    if(!uploads['box-tdr']){ showErr('tdrfile',true); ok=false; } else showErr('tdrfile',false);
+    if(!uploads['box-sup']){ showErr('supfile',true); ok=false; } else showErr('supfile',false);
+    if(ok){
+      populateReview();
+      goTo(6);
+    }
+  }
+
+  function populateReview(){
+    let fn=document.getElementById('firstName').value.trim();
+    let ln=document.getElementById('lastName').value.trim();
+    document.getElementById('r-name').textContent=fn+' '+ln;
+    document.getElementById('r-dob').textContent=document.getElementById('dob').value;
+    document.getElementById('r-id').textContent=document.getElementById('idNumber').value.trim();
+    document.getElementById('r-email').textContent=document.getElementById('empEmail').value.trim();
+    let loc=document.getElementById('location').value;
+    document.getElementById('r-loc').textContent=loc;
+    let tc=loc==='Hinche'?document.getElementById('transportConfirmed').value:'N/A';
+    document.getElementById('r-transport').textContent=tc==='yes'?'✔ Confirmed':tc==='N/A'?'Not required':'Not confirmed';
+    document.getElementById('r-date').textContent=document.getElementById('travelDate').value;
+    document.getElementById('r-supname').textContent=document.getElementById('supName').value.trim();
+    document.getElementById('r-supemail').textContent=document.getElementById('supEmail').value.trim();
+    document.getElementById('r-idfile').textContent='✔ Uploaded';
+    document.getElementById('r-tdrfile').textContent='✔ Uploaded';
+    document.getElementById('r-supfile').textContent='✔ Uploaded';
+  }
+
+  function submitForm(){
+    document.getElementById('confirm-email').textContent=document.getElementById('empEmail').value.trim();
+    goTo(7);
+  }
+
+  function resetForm(){
+    document.querySelectorAll('input[type=text],input[type=email],input[type=date],select,textarea').forEach(el=>el.value='');
+    uploads={'box-id':false,'box-tdr':false,'box-sup':false};
+    ['box-id','box-tdr','box-sup'].forEach(b=>{ document.getElementById(b).classList.remove('uploaded'); });
+    document.getElementById('label-id').textContent='Click or drag to upload';
+    document.getElementById('label-tdr').textContent='Click or drag to upload';
+    document.getElementById('label-sup').textContent='Click or drag to upload';
+    document.getElementById('hinche-block').style.display='none';
+    goTo(1);
+  }
+
+  // init
+  setProgress(1);
+</script>
+</body>
+</html>
